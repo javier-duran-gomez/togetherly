@@ -1,0 +1,140 @@
+/* Togetherly · Crear actividad
+   Colores y tamaños de la Iteración 2 del prototipo de Figma.
+   Regla: ningún texto por debajo de 18 px. */
+
+:root {
+  --rojo: #B5524A;      /* fondo de pantalla */
+  --crema: #FFF6EC;     /* tarjetas, campos y botones */
+  --azul: #24476B;      /* texto e iconos sobre crema */
+  --verde: #1B5E20;     /* éxito y acción principal */
+  --naranja: #B34700;   /* errores (siempre con texto) */
+  --blanco: #FFFFFF;    /* texto sobre rojo (Iteración 2) */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background: #F3EFE9;
+  display: flex; justify-content: center;
+  padding: 24px 16px;
+}
+button, input, output { font-family: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* Marco de la app (móvil de 390 px) */
+.app {
+  width: 100%; max-width: 390px; min-height: 844px;
+  background: var(--rojo); color: var(--blanco);
+  border: 4px solid var(--azul); border-radius: 34px;
+  padding: 36px 20px 32px;
+}
+section, form { display: flex; flex-direction: column; gap: 16px; }
+
+.titulo { font-size: 28px; font-weight: 700; line-height: 1.22; }
+.cuerpo { font-size: 20px; line-height: 1.35; }
+
+.volver {
+  align-self: flex-start; display: flex; align-items: center; gap: 6px;
+  min-height: 48px; background: none; border: 0; color: var(--blanco);
+  font-size: 22px; font-weight: 700;
+}
+.i { display: block; flex-shrink: 0; }
+.azul { color: var(--azul); } .verde { color: var(--verde); } .naranja { color: var(--naranja); }
+
+/* Campos */
+.campo { border: 0; display: flex; flex-direction: column; gap: 8px; }
+.campo label, .campo legend { font-size: 20px; font-weight: 700; line-height: 1.35; }
+.campo legend { margin-bottom: 8px; }
+.caja {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--crema); border: 3px solid transparent; border-radius: 12px;
+  min-height: 60px; padding: 0 14px;
+}
+.caja input {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+  font-size: 20px; color: var(--azul); padding: 14px 0;
+}
+.caja:focus-within { box-shadow: 0 0 0 3px #000; }
+.ok-icon, .err-icon { display: none; }
+.campo.ok .ok-icon { display: block; color: var(--verde); }
+.campo.error .caja { border-color: var(--naranja); }
+.campo.error .err-icon { display: block; color: var(--naranja); }
+.msg { font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--blanco); }
+.pista { font-size: 18px; line-height: 1.35; }
+.fila-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.fila-2 .caja { min-width: 0; padding: 0 10px; }
+.fila-2 input { width: 100%; }
+.msg-fila { display: flex; align-items: center; gap: 8px; }
+.msg-fila .err-icon { background: var(--crema); border-radius: 50%; padding: 1px; }
+
+/* Tipo de actividad */
+.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tipo {
+  position: relative; height: 124px; border-radius: 16px;
+  background: var(--crema); color: var(--azul); border: 5px solid transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-size: 20px; font-weight: 700; line-height: 1.2; padding: 6px;
+}
+.tipo .marca {
+  display: none; position: absolute; top: 6px; right: 6px; width: 32px; height: 32px;
+  border-radius: 16px; background: var(--azul); color: var(--blanco);
+  align-items: center; justify-content: center;
+}
+.tipo[aria-checked="true"] { border-color: var(--azul); }
+.tipo[aria-checked="true"] .marca { display: flex; }
+#campo-tipo.error .tipo { border-color: var(--naranja); }
+
+/* Duración */
+.seg { display: flex; gap: 6px; padding: 4px; border: 2px solid var(--blanco); border-radius: 16px; }
+.seg button {
+  flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--blanco);
+  font-size: 22px; font-weight: 700;
+}
+.seg button svg { display: none; }
+.seg button[aria-checked="true"] { background: var(--crema); color: var(--azul); }
+.seg button[aria-checked="true"] svg { display: block; }
+
+/* Avisos */
+.banner {
+  background: var(--crema); color: var(--azul); border-radius: 16px; padding: 16px;
+  display: flex; align-items: center; gap: 12px; font-size: 20px; line-height: 1.35;
+}
+.banner-error { border: 3px solid var(--naranja); font-weight: 700; }
+
+/* Plazas */
+.stepper { display: flex; gap: 12px; }
+.stepper button {
+  width: 96px; min-height: 72px; border: 0; border-radius: 16px;
+  background: var(--crema); color: var(--azul);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.stepper button:disabled { opacity: .45; cursor: not-allowed; }
+.stepper .sym { font-size: 28px; font-weight: 700; line-height: 1; }
+.stepper .lab { font-size: 18px; font-weight: 700; }
+.stepper .valor {
+  flex: 1; border-radius: 16px; background: var(--crema); color: var(--azul);
+  display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700;
+}
+
+/* Botones */
+.botones { display: flex; gap: 12px; margin-top: 8px; }
+.botones .btn { flex: 1; }
+.btn {
+  width: 100%; min-height: 64px; padding: 14px 20px; border-radius: 16px;
+  border: 3px solid transparent; font-size: 22px; font-weight: 700; line-height: 1.2;
+}
+.btn-verde { background: var(--verde); color: var(--blanco); border-color: var(--crema); }
+.btn-borde { background: transparent; color: var(--blanco); border-color: var(--crema); }
+.btn-crema { background: var(--crema); color: var(--azul); }
+
+/* Confirmación */
+.conf { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; margin-top: 32px; }
+.circulo { width: 112px; height: 112px; border-radius: 56px; background: var(--crema); display: flex; align-items: center; justify-content: center; }
+.tarjeta { background: var(--crema); color: var(--azul); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.tarjeta .fila { font-size: 20px; line-height: 1.35; }
+#pantalla-ok { min-height: 772px; }
+#pantalla-ok .btn { margin-top: auto; }

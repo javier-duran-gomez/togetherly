@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Togetherly · Iteración 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rojo:#B5524A; --crema:#FFF6EC; --azul:#24476B; --verde:#1B5E20; --naranja:#B34700; --blanco:#FFFFFF;
+    --fondo:#F3EFE9; --gris:#5C5C5C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--fondo);font-family:Inter,Arial,Helvetica,sans-serif;color:var(--azul);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  button,input,select{font-family:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid #000;outline-offset:3px}
+
+  /* ---------- Barra de navegación (fuera del diseño) ---------- */
+  .top{width:100%;max-width:900px;padding:16px 16px 8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .top h1{font-size:20px;font-weight:700}
+  .tabs{display:flex;gap:6px;background:#E6E0D7;padding:4px;border-radius:999px}
+  .tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;color:var(--azul)}
+  .tabs button.on{background:var(--azul);color:var(--crema)}
+  .nav{display:flex;gap:8px;align-items:center;width:100%;max-width:420px}
+  .nav select{flex:1;min-width:0;font-size:14px;padding:8px;border:1.5px solid var(--azul);border-radius:10px;background:#fff;color:var(--azul)}
+  .nav button{border:1.5px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;width:40px;height:38px;font-size:18px;font-weight:700}
+  .stage{padding:8px 16px 32px;display:flex;justify-content:center}
+  .scaler{width:390px;height:844px;transform-origin:top center}
+
+  /* ---------- Pantalla ---------- */
+  .phone{position:relative;width:390px;height:844px}
+  .screen{position:absolute;inset:0;background:var(--rojo);border:4px solid var(--azul);border-radius:34px;overflow-x:hidden;overflow-y:auto;
+    display:none;flex-direction:column;gap:16px;padding:36px 20px 28px;color:var(--blanco);scrollbar-width:thin}
+  .screen.active{display:flex;animation:fade .2s ease-out}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .screen > *{flex-shrink:0}
+  .spacer{flex:1 1 0;min-height:0}
+
+  /* Estilos de texto */
+  .marca{font-size:48px;font-weight:700;line-height:1.15}
+  .titulo{font-size:28px;font-weight:700;line-height:1.22}
+  .tboton{font-size:22px;font-weight:700;line-height:1.2}
+  .cuerpo{font-size:20px;line-height:1.35}
+  .cuerpo-b{font-size:20px;font-weight:700;line-height:1.35}
+  .peq{font-size:18px;line-height:1.35}
+  .peq-b{font-size:18px;font-weight:700;line-height:1.35}
+  .center{text-align:center}
+
+  /* Iconos */
+  .i{display:block;flex-shrink:0}
+  .c-azul{color:var(--azul);--ibg:var(--crema)}
+  .c-crema{color:var(--crema);--ibg:var(--rojo)}
+  .c-blanco{color:var(--blanco);--ibg:var(--verde)}
+  .c-verde{color:var(--verde);--ibg:var(--crema)}
+  .c-naranja{color:var(--naranja);--ibg:var(--crema)}
+
+  /* Volver / enlaces superiores */
+  .volver,.toplink{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:48px;background:none;border:0;color:var(--blanco);padding:0 4px 0 0}
+  .volver span{font-size:22px;font-weight:700}
+  .toplink{gap:10px}
+  .toplink span{font-size:20px}
+
+  /* Botón */
+  .btn{width:100%;min-height:64px;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 20px;border-radius:16px;border:3px solid transparent;
+    font-size:22px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none}
+  .btn-crema{background:var(--crema);color:var(--azul)}
+  .btn-verde{background:var(--verde);color:var(--blanco);border-color:var(--crema)}
+  .btn-borde{background:transparent;color:var(--blanco);border-color:var(--crema)}
+  .btn:active{filter:brightness(.93)}
+  .btn.big{min-height:120px}
+  .btn.hug{width:auto}
+  .row-btns{display:flex;gap:12px}
+  .row-btns .btn{flex:1}
+  .center-row{display:flex;justify-content:center}
+
+  /* Tarjetas */
+  .card{background:var(--crema);color:var(--azul);border-radius:20px;padding:16px}
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cat{height:196px;border:0;border-radius:20px;background:var(--crema);color:var(--azul);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font-size:22px;font-weight:700;line-height:1.2}
+  .act{display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;font:inherit}
+  .act .col{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .plazas{display:flex;align-items:center;gap:8px}
+  .t-verde{color:var(--verde)}
+  .resumen{display:flex;align-items:center;gap:14px}
+  .resumen .col{display:flex;flex-direction:column;gap:2px}
+  .info{display:flex;flex-direction:column;gap:14px}
+  .info .r{display:flex;gap:12px;align-items:flex-start}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{background:var(--crema);color:var(--azul);border-radius:999px;padding:10px 18px;font-size:20px;font-weight:700}
+  .organiza{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .insignia{display:inline-flex;align-items:center;gap:6px;background:var(--verde);color:var(--blanco);border:2px solid var(--crema);border-radius:999px;padding:6px 12px;font-size:18px;font-weight:700;align-self:flex-start}
+
+  /* Campo */
+  .campo{display:flex;flex-direction:column;gap:8px}
+  .campo label{font-size:20px;font-weight:700;line-height:1.35}
+  .caja{display:flex;align-items:center;gap:12px;background:var(--crema);border-radius:12px;padding:0 16px;min-height:60px;border:3px solid transparent}
+  .caja input{flex:1;min-width:0;border:0;background:transparent;font-size:20px;color:var(--azul);padding:14px 0;outline:none}
+  .caja:focus-within{box-shadow:0 0 0 3px #000}
+  .campo.error .caja{border-color:var(--naranja)}
+  .campo .msg{font-size:18px;font-weight:700;line-height:1.35}
+  .tag{background:var(--crema);color:var(--azul);border-radius:999px;padding:4px 12px;font-size:18px;font-weight:700}
+
+  /* Confirmación */
+  .conf{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  .circulo{width:112px;height:112px;border-radius:56px;background:var(--crema);display:flex;align-items:center;justify-content:center}
+
+  /* Banner */
+  .banner{background:var(--crema);color:var(--azul);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .banner .r{display:flex;align-items:center;gap:12px}
+  .banner .undo{flex:1;min-height:56px;border:3px solid var(--azul);border-radius:12px;background:transparent;color:var(--azul);font-size:22px;font-weight:700;padding:10px 16px}
+
+  /* Interruptor / opción */
+  .sw,.opt{width:100%;display:flex;align-items:center;gap:12px;background:var(--crema);color:var(--azul);border-radius:16px;padding:16px;border:4px solid transparent;text-align:left;min-height:60px}
+  .sw .lab,.opt .lab{flex:1;font-size:20px;line-height:1.35}
+  .sw .estado{font-size:18px;font-weight:700}
+  .track{width:60px;height:34px;border-radius:17px;border:3px solid var(--azul);position:relative;flex-shrink:0}
+  .track::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:12px;background:var(--azul);transition:left .15s}
+  .sw[aria-checked="true"] .track{background:var(--verde);border-color:var(--verde)}
+  .sw[aria-checked="true"] .track::after{left:28px;background:var(--blanco)}
+  .sw[aria-checked="true"] .estado{color:var(--verde)}
+  .group{display:flex;flex-direction:column;gap:8px}
+  .radio{width:32px;height:32px;border-radius:16px;border:3px solid var(--azul);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .opt[aria-checked="true"]{border-color:var(--azul)}
+  .opt[aria-checked="true"] .lab{font-weight:700}
+  .opt[aria-checked="true"] .radio::after{content:"";width:16px;height:16px;border-radius:8px;background:var(--azul)}
+
+  /* Selector segmentado */
+  .seg{display:flex;gap:6px;padding:4px;border:2px solid var(--crema);border-radius:16px}
+  .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px;padding:8px 4px;border:0;border-radius:12px;background:transparent;color:var(--blanco);font-size:22px;font-weight:700}
+  .seg button .i{display:none}
+  .seg button[aria-pressed="true"]{background:var(--crema);color:var(--azul)}
+  .seg button[aria-pressed="true"] .i{display:block}
+
+  /* Selector de tipo (A2) */
+  .tipos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tipo{position:relative;height:124px;border-radius:16px;background:var(--crema);color:var(--azul);border:5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:20px;font-weight:700;line-height:1.2;padding:6px}
+  .tipo .marca-sel{display:none;position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:16px;background:var(--azul);align-items:center;justify-content:center}
+  .tipo[aria-checked="true"]{border-color:var(--azul)}
+  .tipo[aria-checked="true"] .marca-sel{display:flex}
+
+  /* Contador de plazas */
+  .stepper{display:flex;gap:12px;align-items:stretch}
+  .stepper button{width:96px;min-height:72px;border:0;border-radius:16px;background:var(--crema);color:var(--azul);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .stepper button:disabled{opacity:.45;cursor:not-allowed}
+  .stepper .sym{font-size:28px;font-weight:700;line-height:1}
+  .stepper .lab{font-size:18px;font-weight:700}
+  .stepper .val{flex:1;border-radius:16px;background:var(--crema);color:var(--azul);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
+
+  /* Fila inscrito */
+  .fila{display:flex;align-items:center;gap:12px}
+  .fila .col{flex:1;display:flex;flex-direction:column;gap:2px}
+  .llamar{display:flex;align-items:center;gap:8px;min-height:56px;padding:10px 14px;border-radius:16px;background:var(--verde);color:var(--blanco);border:3px solid var(--crema);text-decoration:none;font-size:22px;font-weight:700}
+  .visto{display:flex;align-items:center;gap:6px;color:var(--verde);font-size:18px;font-weight:700}
+
+  .preview{display:flex;flex-direction:column;gap:6px}
+  .estado{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;border-radius:16px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<header class="top">
+  <h1>Togetherly · Iteración 2</h1>
+  <div class="tabs" role="tablist">
+    <button data-tab="mayor" class="on">Vista de la persona mayor</button>
+    <button data-tab="org">Vista de la organizadora</button>
+  </div>
+  <div class="nav">
+    <button id="prev" aria-label="Pantalla anterior">‹</button>
+    <select id="jump" aria-label="Ir a una pantalla"></select>
+    <button id="next" aria-label="Pantalla siguiente">›</button>
+  </div>
+</header>
+
+<main class="stage"><div class="scaler" id="scaler"><div class="phone" id="phone"></div></div></main>
+
+<script>
+/* =========================================================
+   ICONOS (mismos trazos que en Figma)
+   ========================================================= */
+const S=(w=3.5)=>`fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const BG='style="fill:var(--ibg)"';
+const ICONS={
+ check:`<path d="M11 25L20 34L38 15" ${S(5)}/>`,
+ reloj_arena:`<path d="M13 6H35M13 42H35M16 6C16 16 24 20 24 24C24 28 16 32 16 42M32 6C32 16 24 20 24 24C24 28 32 32 32 42" ${S()}/>`,
+ escudo:`<path d="M24 5L39 11V23C39 32 32 39 24 43C16 39 9 32 9 23V11Z" ${S()}/><path d="M17 24L22 29L31 19" ${S()}/>`,
+ calendario:`<rect x="7" y="10" width="34" height="31" rx="4" ${S()}/><path d="M7 19H41M16 6V13M32 6V13M15 27H19M23 27H27M31 27H33M15 34H19M23 34H27" ${S()}/>`,
+ bandera:`<path d="M11 43V6M11 8H35L30 16L35 24H11" ${S()}/>`,
+ reloj:`<circle cx="24" cy="24" r="18" ${S()}/><path d="M24 13V24L31 29" ${S()}/>`,
+ lugar:`<path d="M24 43C24 43 38 30 38 19C38 11 32 5 24 5C16 5 10 11 10 19C10 30 24 43 24 43Z" ${S()}/><circle cx="24" cy="19" r="5" ${S()}/>`,
+ personas:`<circle cx="17" cy="15" r="6" ${S()}/><path d="M5 40C5 32 10 27 17 27C24 27 29 32 29 40" ${S()}/><circle cx="33" cy="17" r="5" ${S()}/><path d="M31 27C38 27 43 31 43 38" ${S()}/>`,
+ bolsa:`<rect x="8" y="16" width="32" height="26" rx="4" ${S()}/><path d="M17 16V12C17 8 20 6 24 6C28 6 31 8 31 12V16" ${S()}/>`,
+ alerta:`<circle cx="24" cy="24" r="19" ${S()}/><path d="M24 13V27" ${S(4.5)}/><circle cx="24" cy="34" r="2.8" fill="currentColor"/>`,
+ telefono:`<g transform="translate(24 24) scale(1.65) translate(-24.25 -23.75)"><path d="M17.5 13.5C16.5 13.5 14 15 14 17.5C14 26 22 34 30.5 34C33 34 34.5 31.5 34.5 30.5L30.5 26.5L27 28.5C24 27 21 24 19.5 21L21.5 17.5Z" ${S(2.2)}/></g>`,
+ chevron_der:`<path d="M18 10L32 24L18 38" ${S(5)}/>`,
+ chevron_izq:`<path d="M30 10L16 24L30 38" ${S(5)}/>`,
+ buscar:`<circle cx="21" cy="21" r="13" ${S()}/><path d="M31 31L41 41" ${S(4.5)}/>`,
+ sin_conexion:`<path d="M8 18C17 10 31 10 40 18M14 25C20 20 28 20 34 25M20 32C22.5 30 25.5 30 28 32M7 7L41 41" ${S()}/><circle cx="24" cy="38" r="2.8" fill="currentColor"/>`,
+ ajustes:`${[0,45,90,135,180,225,270,315].map(a=>`<rect x="20" y="2" width="8" height="10" rx="2" fill="currentColor" transform="rotate(${a} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="15" fill="currentColor"/><circle cx="24" cy="24" r="7" ${BG}/>`,
+ pasear:`<circle cx="24" cy="8" r="5" fill="currentColor"/><path d="M24 13V29M24 18L15 25M24 18L33 25M24 29L16 43M24 29L32 43" ${S()}/>`,
+ cartas:`<rect x="18" y="5" width="18" height="26" rx="2.5" transform="rotate(-14 27 18)" ${S(3)} ${BG}/><rect x="25" y="6" width="18" height="26" rx="2.5" transform="rotate(10 34 19)" ${S(3)} ${BG}/><rect x="4" y="24" width="18" height="18" rx="4" ${S(3)} ${BG}/><g fill="currentColor"><circle cx="9.5" cy="29.5" r="2"/><circle cx="16.5" cy="29.5" r="2"/><circle cx="13" cy="33" r="2"/><circle cx="9.5" cy="36.5" r="2"/><circle cx="16.5" cy="36.5" r="2"/></g>`,
+ tomar_algo:`<path d="M10 5C8 7.5 8 10 10 12.5M16 5C14 7.5 14 10 16 12.5" ${S(2.5)}/><path d="M4 19H26V31C26 36 22 40 17 40H13C8 40 4 36 4 31V19Z" ${S(3)}/><path d="M26 23H29C31.5 23 33 25 33 27C33 29 31.5 31 29 31H26" ${S(3)}/><path d="M28 42L35 27L46 42Z" ${S(2.5)} ${BG}/><path d="M35 27L33 42M35 27L39 42M35 27L43 37" ${S(2)}/>`,
+ cultura:`<path d="M5 17L24 5L43 17Z" ${S(3)}/><path d="M8 21H40" ${S(3)}/><path d="M14 25V36M24 25V36M34 25V36" ${S(5)}/><path d="M6 41H42" ${S()}/>`,
+};
+document.getElementById('defs').innerHTML=Object.entries(ICONS).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 48 48">${v}</symbol>`).join('');
+const ic=(n,c='azul',s=32)=>`<svg class="i c-${c}" width="${s}" height="${s}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const CATI={'Pasear':'pasear','Cartas':'cartas','Tomar algo':'tomar_algo','Actividad cultural':'cultura'};
+
+/* =========================================================
+   COMPONENTES
+   ========================================================= */
+const go=to=>to?` data-go="${to}"`:'';
+const volver=to=>`<button class="volver" data-back="1"${go(to)}>${ic('chevron_izq','crema',28)}<span>Volver</span></button>`;
+const volverInicio=()=>`<button class="volver" data-go="S3">${ic('chevron_izq','crema',28)}<span>Volver</span></button>`;
+const spacer=(h)=>h?`<div style="height:${h}px"></div>`:`<div class="spacer"></div>`;
+const titulo=t=>`<h2 class="titulo">${t}</h2>`;
+const p=(t,cls='cuerpo')=>`<p class="${cls}">${t}</p>`;
+const BTN_IC={crema:'azul',verde:'blanco',borde:'crema'};
+const btn=(tipo,label,to,icon,extra='')=>`<button class="btn btn-${tipo} ${extra}"${go(to)}>${icon?ic(icon,BTN_IC[tipo],28):''}<span>${label}</span></button>`;
+const btns=(a,b)=>`<div class="row-btns">${btn(...a)}${btn(...b)}</div>`;
+const toplink=to=>`<button class="toplink"${go(to)}>${ic('ajustes','crema',40)}<span>Ajustes</span></button>`;
+const catCard=(c,to)=>`<button class="cat"${go(to)}>${ic(CATI[c],'azul',84)}<span>${c}</span></button>`;
+function actCard({cat,estado='Normal',t,f,l,pl,m,to,mine}){
+  const pIcon=mine?ic('check','verde',24):(estado==='Normal'?ic('personas','verde',24):ic('reloj_arena','azul',24));
+  const pCls=(mine||estado==='Normal')?'peq-b t-verde':'peq-b';
+  return `<button class="card act"${go(to)}>${ic(CATI[cat],'azul',48)}<div class="col">
+    <span class="cuerpo-b">${t}</span><span class="peq">${f}</span>${l?`<span class="peq">${l}</span>`:''}
+    <span class="plazas">${pIcon}<span class="${pCls}">${mine?'Ya estás apuntado':pl}</span></span>${m?`<span class="peq">${m}</span>`:''}
+  </div>${ic('chevron_der','azul',28)}</button>`;
+}
+let fid=0;
+function campo({est='Normal',lab,val='',msg,type='text'}){
+  const id='f'+(++fid); const right=est==='Correcto'?ic('check','verde',28):est==='Error'?ic('alerta','naranja',28):'';
+  return `<div class="campo ${est==='Error'?'error':''}"><label for="${id}">${lab}</label>
+    <div class="caja"><input id="${id}" type="${type}" value="${val}"${est==='Error'?` aria-invalid="true" aria-describedby="${id}m"`:''}>${right}</div>
+    ${msg?`<p class="msg" id="${id}m">${msg}</p>`:''}</div>`;
+}
+const CONF={Check:['check','verde'],Espera:['reloj_arena','azul'],Escudo:['escudo','azul'],'Escudo verde':['escudo','verde'],Aviso:['alerta','naranja']};
+const conf=(v,t,d)=>`<div class="conf" role="status"><div class="circulo">${ic(CONF[v][0],CONF[v][1],72)}</div><h2 class="titulo">${t}</h2>${d?`<p class="cuerpo">${d}</p>`:''}</div>`;
+const BAN={Escudo:['escudo','azul'],Check:['check','verde'],'Sin conexión':['sin_conexion','azul']};
+const banner=(tipo,txt)=>`<div class="banner" role="note"><div class="r">${ic(BAN[tipo][0],BAN[tipo][1],32)}<p class="cuerpo">${txt}</p></div></div>`;
+const bannerDeshacer=(to)=>`<div class="banner" role="status"><div class="r">${ic('check','verde',32)}<p class="cuerpo">Tu plaza se ha cancelado</p></div>
+  <div class="r"><button class="undo"${go(to)}>Mantener mi actividad</button><span class="cuerpo-b"><span class="cuenta">15</span> s</span></div></div>`;
+const insignia=(t='Verificada')=>`<span class="insignia">${ic('check','blanco',20)}${t}</span>`;
+const sw=(on,label)=>`<button class="sw" role="switch" aria-checked="${on}"><span class="lab">${label}</span><span class="estado">${on?'Sí':'No'}</span><span class="track"></span></button>`;
+const opt=(sel,label,size)=>`<button class="opt" role="radio" aria-checked="${sel}"${size?` data-size="${size}"`:''}><span class="radio"></span><span class="lab"${size?` style="font-size:${size}px"`:''}>${label}</span></button>`;
+const group=(items,label)=>`<div class="group" role="radiogroup" aria-label="${label}">${items.join('')}</div>`;
+const seg=(opts,sel,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map((o,i)=>`<button aria-pressed="${i===sel}">${ic('check','azul',22)}${o}</button>`).join('')}</div>`;
+const summary=(cat,t,f,l)=>`<div class="card resumen">${ic(CATI[cat],'azul',48)}<div class="col"><span class="cuerpo-b">${t}</span><span class="peq">${f}</span>${l?`<span class="peq">${l}</span>`:''}</div></div>`;
+const info=rows=>`<div class="card info">${rows.map(([i,t,b,c])=>`<div class="r">${ic(i,c||'azul',28)}<span class="${b?'cuerpo-b':'cuerpo'}">${t}</span></div>`).join('')}</div>`;
+const pills=ns=>`<div class="pills">${ns.map(n=>`<span class="pill">${n}</span>`).join('')}</div>`;
+const fila=(n,tel)=>`<div class="card fila"><div class="col"><span class="cuerpo-b">${n}</span><span class="peq">${tel}</span></div><a class="llamar" href="tel:${tel.replace(/\s/g,'')}" aria-label="Llamar a ${n}">${ic('telefono','blanco',28)}Llamar</a></div>`;
+const filaVisto=n=>`<div class="card fila"><div class="col"><span class="cuerpo-b">${n}</span></div><span class="visto">${ic('check','verde',28)}Visto</span></div>`;
+const tipos=sel=>`<div class="tipos" role="radiogroup" aria-label="Tipo de actividad">${['Pasear','Cartas','Tomar algo','Actividad cultural'].map(c=>`<button class="tipo" role="radio" aria-checked="${c===sel}"><span class="marca-sel">${ic('check','blanco',20)}</span>${ic(CATI[c],'azul',56)}<span>${c}</span></button>`).join('')}</div>`;
+const stepper=(v,min=2,max=12)=>`<div class="stepper" data-min="${min}" data-max="${max}"><button class="menos"${v<=min?' disabled':''} aria-label="Una plaza menos"><span class="sym">−</span><span class="lab">Menos</span></button><div class="val" aria-live="polite">${v}</div><button class="mas"${v>=max?' disabled':''} aria-label="Una plaza más"><span class="sym">+</span><span class="lab">Más</span></button></div>`;
+
+/* =========================================================
+   DATOS DE EJEMPLO
+   ========================================================= */
+const A={
+ cafe:{cat:'Tomar algo',t:'Café en la Plaza Mayor',f:'Domingo 15 nov · 11:00',l:'Plaza Mayor, junto a la estatua',pl:'Quedan 3 plazas',m:'Cerca de ti · Te gusta el café'},
+ cafeRetiro:{cat:'Tomar algo',estado:'Completa',t:'Café en el Retiro',f:'Martes 17 nov · 17:00',l:'Café del Retiro',pl:'Completo · Lista de espera',m:'Te gusta el café'},
+ paseo:{cat:'Pasear',t:'Paseo por el Retiro',f:'Sábado 14 nov · 10:30',l:'Parque del Retiro, Puerta de Alcalá',pl:'Quedan 2 plazas',m:'Cerca de ti · Te gusta pasear'},
+ madridRio:{cat:'Pasear',t:'Paseo por Madrid Río',f:'Viernes 20 nov · 12:00',l:'Madrid Río, Puente de Segovia',pl:'Quedan 6 plazas',m:'Te gusta pasear'},
+ partida:{cat:'Cartas',t:'Partida de cartas',f:'Miércoles 18 nov · 17:00',l:'Centro de Mayores Prosperidad',pl:'Quedan 5 plazas',m:'Cerca de ti · Te gustan las cartas'},
+ comercial:{cat:'Cartas',t:'Cartas en el Café Comercial',f:'Martes 24 nov · 16:30',l:'Café Comercial',pl:'Quedan 4 plazas',m:'Te gustan las cartas'},
+ prado:{cat:'Actividad cultural',t:'Visita al Museo del Prado',f:'Lunes 16 nov · 11:00',l:'Museo del Prado, puerta de Goya',pl:'Quedan 6 plazas',m:'Cerca de ti · Te gustan los museos'},
+ reina:{cat:'Actividad cultural',t:'Visita al Reina Sofía',f:'Jueves 19 nov · 12:00',l:'Museo Reina Sofía',pl:'Quedan 7 plazas',m:'Te gustan los museos'},
+};
+
+/* =========================================================
+   PANTALLAS
+   ========================================================= */
+const SCREENS=[];
+const add=(id,name,row,html)=>SCREENS.push({id,name,row,html});
+const R1='Fila 1 · Registro e inicio',R2='Fila 2 · Listas',R3='Fila 3 · Detalles',R4='Fila 4 · Confirmaciones',R5='Fila 5 · Mis actividades, ajustes, familiar y reportar',R6='Fila 6 · Organizadora';
+
+// ---- Fila 1
+add('S1','Bienvenida',R1, spacer()+`<h1 class="marca center">Togetherly</h1>`+p('Actividades con gente de tu barrio','cuerpo center')+spacer()+btn('crema','Empezar','S2'));
+const aviso=banner('Escudo','Tu teléfono no se mostrará a nadie. Solo lo usamos para tu cuenta.');
+add('S2','Crear perfil',R1, volver('S1')+titulo('Crear perfil')+campo({est:'Correcto',lab:'Nombre',val:'María'})+campo({est:'Correcto',lab:'Teléfono',val:'612 345 678',type:'tel'})+aviso+spacer()+btn('verde','Acepto y crear perfil','S3'));
+add('S2b','Error nombre vacío',R1, volver('S1')+titulo('Crear perfil')+campo({est:'Error',lab:'Nombre',val:'',msg:'Escribe tu nombre'})+campo({est:'Correcto',lab:'Teléfono',val:'612 345 678',type:'tel'})+aviso+spacer()+btn('verde','Acepto y crear perfil','S2'));
+add('S2c','Error teléfono corto',R1, volver('S1')+titulo('Crear perfil')+campo({est:'Correcto',lab:'Nombre',val:'María'})+campo({est:'Error',lab:'Teléfono',val:'61234567',type:'tel',msg:'El número debe tener 9 cifras. Ejemplo: 612 345 678'})+aviso+spacer()+btn('verde','Acepto y crear perfil','S2'));
+add('S2d','Teléfono ya registrado',R1, volver('S1')+titulo('Crear perfil')+campo({est:'Correcto',lab:'Nombre',val:'María'})+campo({est:'Error',lab:'Teléfono',val:'612 345 678',type:'tel',msg:'Este número ya tiene un perfil'})+btn('crema','Entrar','S3')+aviso+spacer()+btn('verde','Acepto y crear perfil','S3'));
+add('S3','Inicio',R1, toplink('S9')+titulo('Hola, María')+p('¿Qué te apetece hacer?')+`<div class="cat-grid">${catCard('Pasear','S4b')}${catCard('Cartas','S4c')}${catCard('Tomar algo','S4a')}${catCard('Actividad cultural','S4d')}</div>`+spacer()+btn('crema','Mis actividades apuntadas','S7','calendario'));
+
+// ---- Fila 2
+const intro=p('Elige una actividad. Toca la tarjeta para ver los detalles.');
+add('S4a','Lista – Tomar algo',R2, volver('S3')+titulo('Tomar algo')+intro+actCard({...A.cafe,to:'S5a'})+actCard({...A.cafeRetiro,to:'S5e'}));
+add('S4b','Lista – Pasear',R2, volver('S3')+titulo('Pasear')+intro+actCard({...A.paseo,to:'S5b'})+actCard({...A.madridRio,to:'S5b'}));
+add('S4c','Lista – Cartas',R2, volver('S3')+titulo('Cartas')+intro+actCard({...A.partida,to:'S5c'})+actCard({...A.comercial,to:'S5c'}));
+add('S4d','Lista – Actividad cultural',R2, volver('S3')+titulo('Actividad cultural')+intro+actCard({...A.prado,to:'S5d'})+actCard({...A.reina,to:'S5d'}));
+add('S4e','Sin actividades',R2, volver('S3')+titulo('Tomar algo')+p('No hay actividades ese día. Estas son las más cercanas:','cuerpo-b')+actCard({...A.cafe,to:'S5a'})+actCard({...A.cafeRetiro,to:'S5e'})+spacer()+btn('borde','Buscar en una zona más amplia','S4a','buscar'));
+
+// ---- Fila 3
+function detalle(back,t,f,du,lu,pl,ql,van,cta,to){
+  return volver(back)+titulo(t)+`<div class="organiza"><span class="cuerpo-b">Organiza: Laura</span>${insignia()}</div>`+
+   info([['calendario',f,true],['reloj','Duración: '+du],['lugar',lu],['personas',pl,true],['bolsa','Qué llevar: '+ql]])+p(van)+spacer()+
+   btn('verde',cta,to)+spacer(16)+`<div class="center-row">${btn('borde','Reportar','S11','bandera','hug')}</div>`;
+}
+add('S5a','Detalle – Tomar algo',R3, detalle('S4a','Café en la Plaza Mayor','Domingo 15 nov · 11:00','1 h 30','Plaza Mayor, junto a la estatua','3 de 6 plazas ocupadas · Quedan 3','Solo ganas de charlar','Van: Susy, Lola y Pepe','Unirme','S6a'));
+add('S5b','Detalle – Pasear',R3, detalle('S4b','Paseo por el Retiro','Sábado 14 nov · 10:30','1 h 30','Parque del Retiro, Puerta de Alcalá','8 de 10 plazas ocupadas · Quedan 2','Calzado cómodo','Van: Pepe, Carmen y 6 más','Unirme','S6b'));
+add('S5c','Detalle – Cartas',R3, detalle('S4c','Partida de cartas','Miércoles 18 nov · 17:00','2 h','Centro de Mayores Prosperidad','3 de 8 plazas ocupadas · Quedan 5','Nada, la baraja la ponemos nosotros','Van: Luis, Rosa y 1 más','Unirme','S6c'));
+add('S5d','Detalle – Actividad cultural',R3, detalle('S4d','Visita al Museo del Prado','Lunes 16 nov · 11:00','2 h','Museo del Prado, puerta de Goya','6 de 12 plazas ocupadas · Quedan 6','Calzado cómodo','Van: Antonio, Lola y 4 más','Unirme','S6d'));
+add('S5e','Detalle – Completa',R3, detalle('S4a','Café en el Retiro','Martes 17 nov · 17:00','1 h 30','Café del Retiro','6 de 6 plazas ocupadas · Completo','Solo ganas de charlar','Van 6 personas','Unirme a la lista de espera','S6e'));
+
+// ---- Fila 4
+function apuntado(back,a,names){return volver(back)+conf('Check','¡Te has apuntado!','Te esperamos en el punto de encuentro.')+summary(a.cat,a.t,a.f,a.l)+p('Otros inscritos','cuerpo-b')+pills(names)+spacer()+btn('crema','Ver mis actividades','S7')+btn('borde','Volver al inicio','S3');}
+add('S6a','¡Te has apuntado! – Tomar algo',R4, apuntado('S5a',A.cafe,['Susy','Lola','Pepe']));
+add('S6b','¡Te has apuntado! – Pasear',R4, apuntado('S5b',A.paseo,['Pepe','Carmen','y 6 más']));
+add('S6c','¡Te has apuntado! – Cartas',R4, apuntado('S5c',A.partida,['Luis','Rosa','y 1 más']));
+add('S6d','¡Te has apuntado! – Actividad cultural',R4, apuntado('S5d',A.prado,['Antonio','Lola','y 4 más']));
+add('S6e','Lista de espera',R4, volver('S5e')+conf('Espera','Estás en la lista de espera','Te avisaremos si queda una plaza libre.')+summary('Tomar algo','Café en el Retiro','Martes 17 nov · 17:00','Café del Retiro')+spacer()+btn('crema','Volver al inicio','S3'));
+add('S6f','Plaza ocupada',R4, volver('S5a')+conf('Aviso','Lo sentimos, alguien acaba de coger la última plaza','Puedes apuntarte a la lista de espera. Te avisaremos si queda una plaza libre.')+summary(A.cafe.cat,A.cafe.t,A.cafe.f,A.cafe.l)+spacer()+btn('verde','Apuntarme a la lista de espera','S6e')+btn('borde','Volver','S5a'));
+add('S6g','Choque de horario',R4, volver('S5a')+conf('Aviso','Ya tienes un plan a esa hora','Paseo por el Retiro, Sábado 14 nov · 10:30')+p('¿Quieres apuntarte también a esta actividad?','cuerpo-b')+spacer()+btn('verde','Mantener los dos','S6a')+btn('borde','Volver','S5a'));
+
+// ---- Fila 5
+const segMis=sel=>`<div class="seg" role="group" aria-label="Mostrar actividades">${[['Próximas','S7'],['Pasadas','S7p']].map(([o,to],i)=>`<button aria-pressed="${i===sel}" data-go="${to}">${ic('check','azul',22)}${o}</button>`).join('')}</div>`;
+const pastCard=(cat,t,f,l)=>`<div class="card act">${ic(CATI[cat],'azul',48)}<div class="col"><span class="cuerpo-b">${t}</span><span class="peq">${f}</span><span class="peq">${l}</span><span class="plazas">${ic('check','verde',24)}<span class="peq-b t-verde">Fuiste a esta actividad</span></span></div></div>`;
+add('S7','Mis actividades',R5, volverInicio()+titulo('Mis actividades')+segMis(0)+actCard({...A.paseo,mine:true,m:'',to:'S7c'})+actCard({...A.cafe,mine:true,m:'',to:'S7b'}));
+add('S7p','Mis actividades – Pasadas',R5, volverInicio()+titulo('Mis actividades')+segMis(1)+pastCard('Pasear','Paseo por Madrid Río','Viernes 6 nov · 12:00','Madrid Río, Puente de Segovia')+pastCard('Cartas','Partida de cartas','Miércoles 4 nov · 17:00','Centro de Mayores Prosperidad'));
+function miActividad(t,f,du,l,pl,q,van,ctx){
+  return volver('S7')+titulo(t)+`<div class="organiza"><span class="cuerpo-b">Organiza: Laura</span>${insignia()}</div>`+
+   `<div class="card info">`+
+   [['calendario',f,true],['reloj','Duración: '+du],['lugar',l],['personas',pl,true],['bolsa','Qué llevar: '+q]].map(([i,tx,b])=>`<div class="r">${ic(i,'azul',28)}<span class="${b?'cuerpo-b':'cuerpo'}">${tx}</span></div>`).join('')+`</div>`+
+   p(van)+spacer()+`<div class="card estado" role="status">${ic('check','verde',28)}<span class="tboton t-verde">Ya estás apuntado</span></div>`+`<button class="btn btn-borde" data-go="S8" data-ctx="${ctx}"><span>Cancelar mi plaza</span></button>`;
+}
+add('S7b','Mi actividad – Café en la Plaza Mayor',R5, miActividad('Café en la Plaza Mayor','Domingo 15 nov · 11:00','1 h 30','Plaza Mayor, junto a la estatua','4 de 6 plazas ocupadas · Quedan 2','Solo ganas de charlar','Van: Susy, Lola y Pepe','cafe'));
+add('S7c','Mi actividad – Paseo por el Retiro',R5, miActividad('Paseo por el Retiro','Sábado 14 nov · 10:30','1 h 30','Parque del Retiro, Puerta de Alcalá','8 de 10 plazas ocupadas · Quedan 2','Calzado cómodo','Van: Pepe, Carmen y 5 más','paseo'));
+add('S8','¿Seguro?',R5, `<button class="volver back-ctx" data-go="S7b">${ic('chevron_izq','crema',28)}<span>Volver</span></button>`+titulo('¿Seguro que quieres cancelar tu plaza?')+`<div class="ctx-summary"></div>`+p('Cuéntanos por qué (opcional):','cuerpo-b')+group([opt(false,'No me encuentro bien'),opt(true,'Me ha surgido algo'),opt(false,'Otro motivo')],'Motivo')+spacer()+`<button class="btn btn-verde back-ctx" data-go="S7b"><span>No, mantener mi plaza</span></button>`+btn('borde','Confirmar cancelación','S8b'));
+add('S8b','Cancelada',R5, volverInicio()+titulo('Mis actividades')+segMis(0)+`<div class="ctx-card"></div>`+spacer()+bannerDeshacer('S7'));
+add('S8c','Actualizada',R5, volverInicio()+titulo('Mis actividades')+segMis(0)+`<div class="ctx-card"></div>`+spacer()+banner('Check','Tu plaza se ha ofrecido a la lista de espera'));
+add('S9','Ajustes',R5, volver('S3')+titulo('Ajustes')+btn('crema','Editar perfil','S2')+btn('crema','Accesibilidad','S9b')+btn('crema','Añadir un familiar','S10'));
+add('S9b','Accesibilidad',R5, volver('S9')+titulo('Accesibilidad')+p('Tamaño del texto','cuerpo-b')+`<div class="group sizes" role="radiogroup" aria-label="Tamaño del texto">${opt(false,'Normal',20)}${opt(true,'Grande',24)}${opt(false,'Muy grande',28)}</div>`+sw(false,'Alto contraste')+p('Hace los textos más oscuros y fáciles de leer','peq')+
+  `<div class="card preview"><span class="peq-b">Vista previa</span><span class="cuerpo-b pv" style="font-size:24px">Café en la Plaza Mayor</span><span class="cuerpo pv" style="font-size:24px">Domingo 15 nov · 11:00</span></div>`+spacer()+btn('verde','Guardar','S9'));
+add('S10','Añadir familiar',R5, volver('S9')+titulo('Añadir un familiar')+p('Un familiar podrá ayudarte con la app. Tú decides qué puede hacer.')+campo({est:'Correcto',lab:'Nombre del familiar',val:'Carlos'})+campo({est:'Correcto',lab:'Teléfono del familiar',val:'600 000 005',type:'tel'})+spacer()+btn('verde','Continuar','S10b'));
+add('S10b','Permisos',R5, volver('S10')+titulo('¿Qué puede hacer Carlos?')+p('Tú decides. Puedes cambiarlo cuando quieras.')+sw(true,'Cambiar el tamaño del texto y los colores')+sw(true,'Ver a qué actividades me apunto')+sw(false,'Saber cuándo llego a una actividad')+spacer()+btn('verde','Continuar','S10c'));
+add('S10c','Confirmación de la mayor',R5, volver('S10b')+conf('Escudo','¿Quieres que Carlos te ayude con Togetherly?')+info([['check','Podrá cambiar el tamaño del texto y los colores',false,'verde'],['check','Podrá ver a qué actividades te apuntas',false,'verde'],['alerta','No podrá saber cuándo llegas a una actividad']])+p('Puedes quitarlo cuando quieras en Ajustes.','cuerpo-b')+spacer()+btn('verde','Sí, acepto','S10d')+btn('borde','No','S9'));
+add('S10d','¡Listo!',R5, volver('S10c')+spacer(40)+conf('Escudo verde','¡Listo! La app está preparada','Carlos ya puede ayudarte con la app.')+spacer()+btn('verde','Ir al inicio','S3'));
+add('S11','Reportar',R5, volver('S5a')+titulo('Reportar')+`<div class="organiza">${ic('escudo','crema',32)}<span class="cuerpo-b" style="flex:1">La persona no sabrá que has sido tú</span></div>`+p('¿Qué ha pasado?')+
+  group([opt(false,'Publicidad o alguien pide dinero'),opt(false,'Comportamiento grosero o irrespetuoso'),opt(true,'Información falsa o no se presentó'),opt(false,'Otro motivo')],'Motivo del reporte')+campo({lab:'Cuéntanos más (opcional)'})+spacer()+btn('verde','Enviar','S11b'));
+add('S11b','¿Enviar?',R5, volver('S11')+spacer(40)+conf('Escudo','¿Enviar el reporte?','Motivo: Información falsa o no se presentó. La persona no sabrá que has sido tú.')+spacer()+btn('verde','Sí, enviar','S11c')+btn('borde','No','S11'));
+add('S11c','Enviado',R5, volver('S3')+spacer(40)+conf('Check','Gracias. Lo revisaremos pronto','La persona no sabrá que has sido tú.')+spacer()+btn('borde','Bloquear a esta persona','S3')+btn('crema','Volver al inicio','S3'));
+
+// ---- Fila 6 · Organizadora
+add('A1','Panel',R6, toplink(null)+titulo('Hola, Laura')+insignia('Organizadora verificada')+spacer(24)+btn('crema','Crear actividad','A2',null,'big')+btn('crema','Gestionar actividades','A4',null,'big'));
+function crear(err){
+  return volver('A1')+titulo('Nueva actividad')+
+   (err?campo({est:'Error',lab:'Título',val:'Ca',msg:'El título es demasiado corto'}):campo({est:'Correcto',lab:'Título',val:'Café en la Plaza Mayor'}))+
+   p('Tipo de actividad','cuerpo-b')+tipos('Tomar algo')+
+   (err?campo({est:'Error',lab:'Fecha y hora',val:'Lunes 9 nov · 11:00',msg:'La fecha no puede ser anterior a hoy'}):campo({est:'Correcto',lab:'Fecha y hora',val:'Domingo 15 nov · 11:00'}))+
+   p('Duración','cuerpo-b')+seg(['1 h','1 h 30','2 h'],1,'Duración')+
+   banner('Escudo','Por seguridad, elige un lugar público')+
+   (err?campo({est:'Error',lab:'Lugar',val:'',msg:'Escribe el punto de encuentro'}):campo({est:'Correcto',lab:'Lugar',val:'Plaza Mayor, junto a la estatua'}))+
+   p('Plazas','cuerpo-b')+stepper(err?2:6)+`<p class="${err?'peq-b':'peq'} hint">${err?'Mínimo 2 personas':'Entre 2 y 12'}</p>`+
+   spacer(8)+btns(['borde','Cancelar','A1'],['verde','Revisar',err?'A2b':'A2c']);
+}
+add('A2','Crear actividad',R6, crear(false));
+add('A2b','Errores',R6, crear(true));
+add('A2c','Resumen',R6, volver('A2')+titulo('Revisa tu actividad')+info([['tomar_algo','Tomar algo · Café en la Plaza Mayor',true],['calendario','Domingo 15 nov · 11:00',true],['reloj','Duración: 1 h 30'],['lugar','Plaza Mayor, junto a la estatua'],['personas','6 plazas']])+spacer()+btns(['borde','Editar','A2'],['verde','Publicar','A3']));
+add('A3','Publicada',R6, volver('A1')+spacer(24)+conf('Check','Actividad publicada','Ya la pueden ver las personas de tu zona.')+summary(A.cafe.cat,A.cafe.t,A.cafe.f,A.cafe.l)+spacer()+btn('crema','Ver mis actividades','A4')+btn('borde','Volver al panel','A1'));
+add('A4','Gestionar',R6, volver('A1')+titulo('Mis actividades organizadas')+
+  actCard({cat:'Pasear',t:'Paseo por el Retiro',f:'Sábado 14 nov · 10:30',pl:'8 de 10 inscritos',to:'A4b'})+
+  actCard({cat:'Tomar algo',t:'Café en la Plaza Mayor',f:'Domingo 15 nov · 11:00',pl:'4 de 6 inscritos',to:'A4b'})+
+  actCard({cat:'Actividad cultural',t:'Visita al Museo del Prado',f:'Lunes 16 nov · 11:00',pl:'6 de 12 inscritos',to:'A4b'})+
+  actCard({cat:'Cartas',t:'Partida de cartas',f:'Miércoles 18 nov · 17:00',pl:'3 de 8 inscritos',to:'A4b'}));
+const solo=banner('Escudo','Solo tú ves estos teléfonos');
+add('A4b','Detalle organizadora',R6, volver('A4')+titulo('Paseo por el Retiro')+info([['calendario','Sábado 14 nov · 10:30',true],['lugar','Parque del Retiro, Puerta de Alcalá'],['personas','8 de 10 inscritos',true]])+p('Inscritos (8)','cuerpo-b')+solo+
+  fila('Pepe','600 000 004')+fila('Carmen','600 000 003')+fila('María','600 000 001')+fila('Antonio','600 000 002')+btn('crema','Ver todos (8)')+spacer(16)+btn('crema','Editar actividad','A5')+btn('borde','Cancelar actividad','A4c'));
+add('A4c','¿Cancelar actividad?',R6, volver('A4b')+spacer(24)+conf('Aviso','¿Seguro que quieres cancelar Paseo por el Retiro?','Se avisará a 8 personas.')+spacer()+btn('verde','No, mantenerla','A4b')+btn('borde','Sí, cancelar actividad','A4'));
+function editar(mode){
+  const lugar=`<div class="campo"><div class="organiza"><label class="cuerpo-b" for="lugar-${mode}">Lugar</label><span class="tag">Cambiado</span></div><div class="caja"><input id="lugar-${mode}" value="Centro Cultural Casa de Vacas">${ic('check','verde',28)}</div></div>`;
+  const motivo= mode==='short'?campo({est:'Error',lab:'Motivo del cambio (obligatorio)',val:'lluvia',msg:'Explica un poco más el cambio'})
+              : mode==='offline'?campo({est:'Correcto',lab:'Motivo del cambio (obligatorio)',val:'Por lluvia, nos vemos en el Centro Cultural'})
+              : campo({lab:'Motivo del cambio (obligatorio)'})+p('Ej.: Por lluvia, nos vemos en el Centro Cultural','peq');
+  const next={normal:'A5b',short:'A5c',offline:'A6'}[mode];
+  return volver('A4b')+titulo('Editar actividad')+(mode==='offline'?banner('Sin conexión','Sin conexión. Tus cambios están guardados y avisaremos a todos cuando vuelva la conexión.'):'')+
+   `<div><p class="cuerpo-b">Paseo por el Retiro · Sábado 14 nov · 10:30 · 8 inscritos</p><p class="peq">Estos datos no se pueden cambiar</p></div>`+lugar+motivo+p('Cambios: lugar','peq-b')+spacer()+btn('verde','Guardar y avisar a todos',next)+btn('borde','Descartar cambios','A4b');
+}
+add('A5','Editar',R6, editar('normal'));
+add('A5b','Motivo corto',R6, editar('short'));
+add('A5c','Sin conexión',R6, editar('offline'));
+add('A6','Aviso enviado',R6, volver('A4b')+spacer(24)+conf('Check','Actividad actualizada','Aviso enviado a 8 personas.')+summary('Pasear','Paseo por el Retiro','Sábado 14 nov · 10:30','Centro Cultural Casa de Vacas')+spacer()+btn('crema','Ver quién lo ha visto','A6b'));
+add('A6b','Quién lo ha visto',R6, volver('A6')+titulo('Quién lo ha visto')+p('Paseo por el Retiro · Sábado 14 nov · 10:30')+solo+p('Lo han visto (5)','cuerpo-b')+
+  ['Pepe','Carmen','María','Luis','Rosa'].map(filaVisto).join('')+p('No lo han visto (3)','cuerpo-b')+fila('Susy','600 000 006')+fila('Lola','600 000 007')+fila('Antonio','600 000 002'));
+
+/* =========================================================
+   RENDER + NAVEGACIÓN
+   ========================================================= */
+const phone=document.getElementById('phone'), jump=document.getElementById('jump');
+phone.innerHTML=SCREENS.map(s=>`<section class="screen" id="${s.id}" aria-label="${s.id} · ${s.name}">${s.html}</section>`).join('');
+let lastRow=null, og=null;
+SCREENS.forEach(s=>{ if(s.row!==lastRow){og=document.createElement('optgroup'); og.label=s.row; jump.appendChild(og); lastRow=s.row;}
+  const o=document.createElement('option'); o.value=s.id; o.textContent=`${s.id} · ${s.name}`; og.appendChild(o); });
+
+let current=null, timer=null, ctx='cafe'; const hist=[];
+function applyCtx(el){
+  const cancel=ctx==='paseo'?A.paseo:A.cafe, keep=ctx==='paseo'?{...A.cafe,to:'S7b'}:{...A.paseo,to:'S7c'};
+  el.querySelectorAll('.ctx-summary').forEach(d=>d.innerHTML=summary(cancel.cat,cancel.t,cancel.f,cancel.l));
+  el.querySelectorAll('.ctx-card').forEach(d=>d.innerHTML=actCard({...keep,mine:true,m:''}));
+  el.querySelectorAll('.back-ctx').forEach(b=>b.dataset.go=ctx==='paseo'?'S7c':'S7b');
+}
+function show(id,isBack){
+  const el=document.getElementById(id); if(!el) return;
+  if(!isBack && current && current!==id) hist.push(current);
+  applyCtx(el);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s===el));
+  el.scrollTop=0; current=id; jump.value=id;
+  const org=id.startsWith('A');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',(b.dataset.tab==='org')===org));
+  clearInterval(timer);
+  if(id==='S8b'){ let n=15; const c=el.querySelector('.cuenta'); c.textContent=n;
+    timer=setInterval(()=>{ n--; c.textContent=n; if(n<=0){clearInterval(timer); show('S8c');} },1000); }
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+}
+document.addEventListener('click',e=>{
+  const bk=e.target.closest('[data-back]'); if(bk && hist.length){ show(hist.pop(),true); return; }
+  const g=e.target.closest('[data-go]'); if(g){ if(g.dataset.ctx) ctx=g.dataset.ctx; show(g.dataset.go); return; }
+  const sw=e.target.closest('.sw'); if(sw){ const on=sw.getAttribute('aria-checked')!=='true'; sw.setAttribute('aria-checked',on); sw.querySelector('.estado').textContent=on?'Sí':'No'; return; }
+  const op=e.target.closest('[role=radio]'); if(op){ op.parentElement.querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked',x===op));
+    if(op.dataset.size){ op.closest('.screen').querySelectorAll('.pv').forEach(t=>t.style.fontSize=op.dataset.size+'px'); } return; }
+  const sb=e.target.closest('.seg button'); if(sb){ sb.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===sb)); return; }
+  const st=e.target.closest('.stepper button'); if(st){ const w=st.parentElement, v=w.querySelector('.val'), min=+w.dataset.min, max=+w.dataset.max;
+    let n=+v.textContent + (st.classList.contains('mas')?1:-1); n=Math.max(min,Math.min(max,n)); v.textContent=n;
+    w.querySelector('.menos').disabled=n<=min; w.querySelector('.mas').disabled=n>=max;
+    const h=w.parentElement.querySelector('.hint'); if(h){ h.textContent=n<=min?'Mínimo 2 personas':n>=max?'Máximo 12 personas':'Entre 2 y 12'; h.className=(n<=min||n>=max)?'peq-b hint':'peq hint'; } }
+});
+jump.addEventListener('change',()=>show(jump.value));
+const idx=()=>SCREENS.findIndex(s=>s.id===current);
+document.getElementById('prev').onclick=()=>show(SCREENS[(idx()-1+SCREENS.length)%SCREENS.length].id);
+document.getElementById('next').onclick=()=>show(SCREENS[(idx()+1)%SCREENS.length].id);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab==='org'?'A1':'S1'));
+
+function fit(){ const k=Math.min(1,(window.innerWidth-32)/390); const s=document.getElementById('scaler'); s.style.transform=`scale(${k})`; s.style.marginBottom=(844*k-844)+'px'; }
+window.addEventListener('resize',fit); fit();
+const start=(location.hash||'').slice(1); show(SCREENS.some(s=>s.id===start)?start:'S1');
+</script>
+</body>
+</html>
